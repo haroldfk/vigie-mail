@@ -20,6 +20,10 @@ Ce qui manque : un verdict clair et expliqué, affiché là où l'on lit ses e-m
 | ⚠️ Douteux | Signaux faibles : domaine récent, ton d'urgence, lien raccourci |
 | ⛔ Dangereux | Usurpation, lien malveillant connu, page de connexion imitée |
 
+![Maquette du panneau de verdict dans Gmail](docs/design/panneau-verdict.png)
+
+*Maquette v0 du panneau ([source HTML](docs/design/panneau-verdict.html)).*
+
 Analyses :
 
 - **Expéditeur** : SPF, DKIM, DMARC ; nom affiché contre adresse réelle ; domaines qui imitent une marque (`paypa1.com`, lettres cyrilliques) ; âge du domaine (RDAP).

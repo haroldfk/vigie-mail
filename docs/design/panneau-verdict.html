@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vigie : maquette du panneau de verdict</title>
+<style>
+  :root { --ink:#1f2328; --quiet:#59636e; --line:#d9dde3; --bg:#f6f7f9;
+          --safe:#1a7f37; --safe-bg:#e6f4ea; --warn:#9a6700; --warn-bg:#fff4d6; --danger:#c62828; --danger-bg:#fde8e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:var(--bg); font:14px/1.45 "Google Sans", Roboto, Arial, sans-serif; color:var(--ink); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .lead { color:var(--quiet); margin:0 0 24px; max-width:900px; }
+  .row { display:flex; gap:28px; align-items:flex-start; }
+  .col > .label { font-size:12px; color:var(--quiet); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+  .panel { width:300px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .head { display:flex; gap:10px; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); }
+  .logo { width:28px; height:28px; border-radius:6px; background:#1f4fd1; color:#fff; display:grid; place-items:center; font-weight:700; }
+  .head .t { font-weight:600; } .head .s { font-size:12px; color:var(--quiet); }
+  .verdict { padding:16px; display:flex; gap:12px; align-items:center; }
+  .badge { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:22px; font-weight:700; flex:none; }
+  .verdict .v { font-size:18px; font-weight:700; }
+  .verdict .score { font-size:12px; color:var(--quiet); }
+  .safe .verdict { background:var(--safe-bg); } .safe .badge { background:var(--safe); color:#fff; } .safe .v { color:var(--safe); }
+  .warn .verdict { background:var(--warn-bg); } .warn .badge { background:var(--warn); color:#fff; } .warn .v { color:var(--warn); }
+  .danger .verdict { background:var(--danger-bg); } .danger .badge { background:var(--danger); color:#fff; } .danger .v { color:var(--danger); }
+  .sec { padding:12px 16px; border-top:1px solid var(--line); }
+  .sec h3 { margin:0 0 8px; font-size:12px; color:var(--quiet); font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+  .reason { display:flex; gap:10px; margin:0 0 10px; }
+  .reason:last-child { margin-bottom:0; }
+  .dot { width:18px; flex:none; text-align:center; font-weight:700; }
+  .reason .top { font-size:12px; color:var(--quiet); }
+  .advice { margin:0; padding-left:18px; } .advice li { margin-bottom:4px; }
+  .buttons { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line); }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:18px; padding:6px 14px; font-size:13px; color:#1f4fd1; font-weight:500; }
+  .btn.primary { background:#1f4fd1; color:#fff; border-color:#1f4fd1; }
+  .foot { padding:10px 16px; font-size:11.5px; color:var(--quiet); background:#fafbfc; border-top:1px solid var(--line); }
+  .notes { margin-top:28px; max-width:960px; color:var(--quiet); font-size:13px; }
+  .notes li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<h1>Vigie : panneau de verdict dans Gmail (maquette v0)</h1>
+<p class="lead">Le panneau s'affiche à droite de l'e-mail ouvert. Il répond en une seconde à « est-ce une arnaque ? », puis donne au plus trois raisons et quoi faire. Largeur réelle d'un module Gmail : environ 300 px.</p>
+
+<div class="row">
+  <div class="col">
+    <div class="label">Fiable</div>
+    <div class="panel safe">
+      <div class="head"><div class="logo">V</div><div><div class="t">Vigie</div><div class="s">Analyse de cet e-mail</div></div></div>
+      <div class="verdict"><div class="badge">✓</div><div><div class="v">Fiable</div><div class="score">Risque 0 / 100</div></div></div>
+      <div class="sec"><h3>Pourquoi</h3>
+        <div class="reason"><div class="dot" style="color:var(--safe)">✓</div><div><div class="top">Expéditeur</div>Authentifié : l'e-mail vient bien de laposte.fr (SPF, DKIM, DMARC).</div></div>
+        <div class="reason"><div class="dot" style="color:var(--safe)">✓</div><div><div class="top">Liens</div>1 lien, vers le site officiel laposte.fr.</div></div>
+      </div>
+      <div class="buttons"><span class="btn">Voir le détail</span><span class="btn">Signaler une erreur</span></div>
+      <div class="foot">Vigie n'enregistre pas le contenu de vos e-mails.</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="label">Douteux</div>
+    <div class="panel warn">
+      <div class="head"><div class="logo">V</div><div><div class="t">Vigie</div><div class="s">Analyse de cet e-mail</div></div></div>
+      <div class="verdict"><div class="badge">!</div><div><div class="v">Douteux</div><div class="score">Risque 35 / 100</div></div></div>
+      <div class="sec"><h3>Pourquoi</h3>
+        <div class="reason"><div class="dot" style="color:var(--warn)">!</div><div><div class="top">Lien</div>Lien raccourci (bit.ly) : la vraie destination est cachée.</div></div>
+        <div class="reason"><div class="dot" style="color:var(--warn)">!</div><div><div class="top">Domaine</div>Le site a été créé il y a 6 jours.</div></div>
+        <div class="reason"><div class="dot" style="color:var(--safe)">✓</div><div><div class="top">Expéditeur</div>Authentifié (SPF, DKIM, DMARC).</div></div>
+      </div>
+      <div class="sec"><h3>Que faire</h3>
+        <ul class="advice"><li>Ne cliquez pas si vous n'attendiez pas ce message.</li><li>Allez sur le site en tapant son adresse vous-même.</li></ul>
+      </div>
+      <div class="buttons"><span class="btn primary">Voir le détail</span><span class="btn">Signaler une erreur</span></div>
+      <div class="foot">Vigie n'enregistre pas le contenu de vos e-mails.</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="label">Dangereux</div>
+    <div class="panel danger">
+      <div class="head"><div class="logo">V</div><div><div class="t">Vigie</div><div class="s">Analyse de cet e-mail</div></div></div>
+      <div class="verdict"><div class="badge">✕</div><div><div class="v">Dangereux</div><div class="score">Risque 95 / 100 · arnaque probable</div></div></div>
+      <div class="sec"><h3>Pourquoi</h3>
+        <div class="reason"><div class="dot" style="color:var(--danger)">✕</div><div><div class="top">Expéditeur</div>Se fait passer pour laposte.fr, mais l'e-mail ne vient pas de La Poste (DMARC en échec).</div></div>
+        <div class="reason"><div class="dot" style="color:var(--danger)">✕</div><div><div class="top">Lien</div>Mène à colissimo-suivi-colis.net, qui n'est pas un site de La Poste.</div></div>
+        <div class="reason"><div class="dot" style="color:var(--warn)">!</div><div><div class="top">Message</div>Demande un paiement urgent (« sous 24 heures »).</div></div>
+      </div>
+      <div class="sec"><h3>Que faire</h3>
+        <ul class="advice"><li>Ne cliquez pas, ne payez rien.</li><li>Supprimez l'e-mail ou signalez-le comme hameçonnage.</li><li>Vous avez déjà payé ? Appelez votre banque.</li></ul>
+      </div>
+      <div class="buttons"><span class="btn primary">Signaler comme hameçonnage</span></div>
+      <div class="foot">Vigie n'enregistre pas le contenu de vos e-mails.</div>
+    </div>
+  </div>
+</div>
+
+<ul class="notes">
+  <li>Réalisable avec le Card Service des modules Google Workspace : en-tête (logo, titre, sous-titre), sections, <code>DecoratedText</code> (libellé en haut + texte + icône), boutons. Pas de CSS libre dans Gmail : les couleurs passent par les icônes et le texte.</li>
+  <li>Toujours dans le même ordre : verdict, au plus 3 raisons (la plus grave en premier), conseils, actions.</li>
+  <li>Analyse en deux temps : verdict rapide sur les en-têtes, puis mise à jour quand les liens sont vérifiés (« Vérification des liens… » pendant l'attente).</li>
+</ul>
+</body>
+</html>
