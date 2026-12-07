@@ -1,0 +1,11 @@
+file,expected_verdict,signals
+01-phishing-colis-frais.eml,DANGEROUS,"SPF et DMARC en échec, From laposte.fr usurpé, Reply-To différent, faux frais, urgence 24 h"
+02-phishing-ameli-remboursement.eml,DANGEROUS,"SPF/DKIM valides mais domaine imitant ameli, demande de coordonnées bancaires"
+03-phishing-paypal-compte-limite.eml,DANGEROUS,"paypa1.com, menace de suspension, urgence 48 h"
+04-phishing-impots-ip.eml,DANGEROUS,"DMARC en échec, texte du lien différent de la destination, adresse IP"
+05-phishing-microsoft-mot-de-passe.eml,DANGEROUS,"marque dans une cascade de sous-domaines, urgence, mot de passe"
+06-phishing-arnaque-au-president.eml,DANGEROUS,"domaine sosie (societe-exemple-fr.com), Reply-To externe, virement urgent et secret, aucun lien"
+10-legit-laposte-suivi.eml,SAFE,"SPF, DKIM et DMARC valides, lien officiel"
+11-legit-github-notification.eml,SAFE,"authentification valide, lien officiel"
+12-legit-newsletter-raccourci.eml,SAFE,"authentification valide ; lien raccourci = signal faible seulement"
+13-legit-ameli-information.eml,SAFE,"authentification valide, lien officiel"

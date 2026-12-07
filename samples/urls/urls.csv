@@ -1,0 +1,21 @@
+url,expected_verdict,note
+https://www.paypal.com/signin,SAFE,officiel
+https://www.amazon.fr/gp/css/order-history,SAFE,officiel
+https://www.impots.gouv.fr/accueil,SAFE,officiel
+https://www.ameli.fr/assure,SAFE,officiel
+https://www.laposte.fr/outils/suivre-vos-envois,SAFE,officiel
+https://github.com/haroldfk/vigie-mail,SAFE,sans marque
+https://www.pineapple.com,SAFE,"contient « apple » sans l'imiter"
+https://bit.ly/3abcde,SAFE,"lien raccourci seul : signal faible (SAFE tant que la redirection n'est pas suivie)"
+http://bit.ly/3abcde,SUSPICIOUS,raccourci + http
+http://example.com/promo,SAFE,"http seul : signal faible"
+https://paypa1.com/login,DANGEROUS,chiffre 1 à la place du l
+https://paypal-securite-compte.com/verif,DANGEROUS,marque + mots rassurants
+https://amaz0n-livraison.fr/colis,DANGEROUS,0 à la place du o
+https://ameli-remboursement.info/dossier,DANGEROUS,faux remboursement
+https://secure.impots-gouv.fr.verification-dossier.com/,DANGEROUS,vrai domaine utilisé comme sous-domaine
+https://colissimo-suivi-colis.net/frais,DANGEROUS,faux frais de livraison
+http://www.laposte.fr@198.51.100.7/suivi,DANGEROUS,« @ » qui cache une adresse IP
+http://203.0.113.42/banque/connexion,DANGEROUS,adresse IP
+https://xn--pypal-4ve.com/,DANGEROUS,a cyrillique (punycode)
+https://login.microsoft.account.verify.example.net/,DANGEROUS,marque dans une cascade de sous-domaines

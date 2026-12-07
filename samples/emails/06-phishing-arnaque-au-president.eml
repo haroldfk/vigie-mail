@@ -1,0 +1,21 @@
+Return-Path: <directeur.general@societe-exemple-fr.com>
+Authentication-Results: mx.example.org;
+       spf=pass smtp.mailfrom=societe-exemple-fr.com;
+       dkim=pass header.d=societe-exemple-fr.com;
+       dmarc=pass header.from=societe-exemple-fr.com
+From: "Jean Martin (Directeur general)" <directeur.general@societe-exemple-fr.com>
+Reply-To: jean.martin.dg@example.com
+To: comptabilite@societe-exemple.fr
+Subject: Confidentiel - virement urgent
+Date: Mon, 07 Dec 2026 16:30:00 +0100
+Message-ID: <fake-0006@societe-exemple-fr.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Bonjour,
+
+Je suis en reunion et injoignable. J'ai besoin que tu fasses un virement de 24 800 EUR
+aujourd'hui pour une acquisition confidentielle. N'en parle a personne pour l'instant.
+Reponds-moi a cette adresse pour les coordonnees bancaires.
+
+Jean

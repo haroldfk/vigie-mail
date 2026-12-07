@@ -1,0 +1,19 @@
+Return-Path: <news@newsletter.example.com>
+Authentication-Results: mx.example.org;
+       spf=pass smtp.mailfrom=newsletter.example.com;
+       dkim=pass header.d=example.com;
+       dmarc=pass header.from=example.com
+From: "Exemple Actus" <news@example.com>
+To: lecteur@example.org
+Subject: Les nouveautes de decembre
+Date: Mon, 07 Dec 2026 07:30:00 +0100
+Message-ID: <exemple-0012@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Bonjour,
+
+Retrouvez notre selection du mois : https://bit.ly/3abcde
+Se desabonner : https://example.com/unsubscribe
+
+L'equipe Exemple

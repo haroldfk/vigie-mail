@@ -1,0 +1,19 @@
+Return-Path: <security@paypa1.com>
+Authentication-Results: mx.example.org;
+       spf=softfail smtp.mailfrom=paypa1.com;
+       dkim=none;
+       dmarc=none header.from=paypa1.com
+From: "PayPal" <security@paypa1.com>
+To: client@example.org
+Subject: URGENT : votre compte a ete limite
+Date: Mon, 07 Dec 2026 11:20:00 +0100
+Message-ID: <fake-0003@paypa1.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Nous avons detecte une activite inhabituelle sur votre compte.
+Sans verification sous 48 heures, votre compte sera definitivement suspendu.
+
+Verifier mon compte : https://paypa1.com/login
+
+L'equipe PayPal

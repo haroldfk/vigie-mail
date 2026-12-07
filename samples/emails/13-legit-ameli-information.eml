@@ -1,0 +1,17 @@
+Return-Path: <bounce@mail.ameli.fr>
+Authentication-Results: mx.example.org;
+       spf=pass smtp.mailfrom=mail.ameli.fr;
+       dkim=pass header.d=ameli.fr;
+       dmarc=pass header.from=ameli.fr
+From: "l'Assurance Maladie" <ne-pas-repondre@ameli.fr>
+To: client@example.org
+Subject: Un nouveau document est disponible dans votre compte
+Date: Mon, 07 Dec 2026 13:10:00 +0100
+Message-ID: <exemple-0013@ameli.fr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Un nouveau document est disponible dans votre compte ameli.
+Connectez-vous depuis votre application ou sur https://www.ameli.fr/assure
+
+Ce message ne contient aucun lien de paiement.

@@ -1,0 +1,23 @@
+Return-Path: <noreply@colis-relivraison-fr.top>
+Received: from mail.colis-relivraison-fr.top (unknown [203.0.113.15])
+Authentication-Results: mx.example.org;
+       spf=fail smtp.mailfrom=colis-relivraison-fr.top;
+       dkim=none;
+       dmarc=fail header.from=laposte.fr
+From: "La Poste - Colissimo" <service@laposte.fr>
+Reply-To: support@colis-relivraison-fr.top
+To: client@example.org
+Subject: Votre colis est en attente : frais de 1,99 EUR a regler
+Date: Mon, 07 Dec 2026 09:14:00 +0100
+Message-ID: <fake-0001@colis-relivraison-fr.top>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Bonjour,
+
+Votre colis n° FR8745120 n'a pas pu etre livre faute d'affranchissement.
+Reglez 1,99 EUR sous 24 heures, sinon il sera renvoye a l'expediteur :
+
+https://colissimo-suivi-colis.net/frais?id=FR8745120
+
+Service client La Poste

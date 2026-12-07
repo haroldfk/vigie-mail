@@ -1,0 +1,21 @@
+Return-Path: <info@ameli-remboursement.info>
+Authentication-Results: mx.example.org;
+       spf=pass smtp.mailfrom=ameli-remboursement.info;
+       dkim=pass header.d=ameli-remboursement.info;
+       dmarc=none header.from=ameli-remboursement.info
+From: "Assurance Maladie" <info@ameli-remboursement.info>
+To: client@example.org
+Subject: Remboursement de 148,60 EUR en attente
+Date: Mon, 07 Dec 2026 10:02:00 +0100
+Message-ID: <fake-0002@ameli-remboursement.info>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Cher(e) assure(e),
+
+Apres le dernier calcul de vos soins, vous avez droit a un remboursement de 148,60 EUR.
+Pour le recevoir, confirmez vos coordonnees bancaires avant le 10/12 :
+
+https://ameli-remboursement.info/dossier
+
+L'Assurance Maladie
