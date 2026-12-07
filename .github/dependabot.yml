@@ -4,15 +4,16 @@ updates:
     directory: /
     schedule:
       interval: weekly
-  - package-ecosystem: maven
-    directory: /backend
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /frontend
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker
+  - package-ecosystem: docker-compose
     directory: /infra/docker
     schedule:
       interval: weekly
+  # À réactiver quand backend/pom.xml et frontend/package.json existeront :
+  # - package-ecosystem: maven
+  #   directory: /backend
+  #   schedule:
+  #     interval: weekly
+  # - package-ecosystem: npm
+  #   directory: /frontend
+  #   schedule:
+  #     interval: weekly
