@@ -23,7 +23,7 @@ services:
       - "6379:6379"
 
   rabbitmq:
-    image: rabbitmq:3-management-alpine
+    image: rabbitmq:4-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: vigie
       RABBITMQ_DEFAULT_PASS: vigie-dev-only
