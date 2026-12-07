@@ -1,0 +1,27 @@
+# Java / Maven / Gradle
+target/
+build/
+.gradle/
+*.class
+# Node
+node_modules/
+.next/
+dist/
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Secrets et environnements
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+# E-mails réels : ne jamais les committer
+samples/private/

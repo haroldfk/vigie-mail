@@ -1,0 +1,35 @@
+# Services de développement local : docker compose -f infra/docker/docker-compose.yml up -d
+name: vigie-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vigie
+      POSTGRES_USER: vigie
+      POSTGRES_PASSWORD: vigie-dev-only
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vigie"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: vigie
+      RABBITMQ_DEFAULT_PASS: vigie-dev-only
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  postgres-data:

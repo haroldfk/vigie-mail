@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: Vigie API
+  version: 0.1.0
+  description: Analyse d'e-mails et de liens suspects (brouillon du contrat, semaine 1).
+paths:
+  /api/v1/analyses/url:
+    post:
+      summary: Analyser un lien
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+      responses:
+        '202':
+          description: Analyse créée (verdict partiel, complété par les workers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Analysis'
+  /api/v1/analyses/email:
+    post:
+      summary: Analyser un e-mail complet (.eml)
+      requestBody:
+        required: true
+        content:
+          message/rfc822:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '202':
+          description: Analyse créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Analysis'
+  /api/v1/analyses/{id}:
+    get:
+      summary: Lire le résultat d'une analyse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Résultat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Analysis'
+        '404':
+          description: Analyse inconnue ou expirée
+components:
+  schemas:
+    Analysis:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING, PARTIAL, COMPLETE]
+        verdict:
+          type: string
+          enum: [SAFE, SUSPICIOUS, DANGEROUS]
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reason'
+    Reason:
+      type: object
+      properties:
+        code:
+          type: string
+          example: DOMAIN_TOO_RECENT
+        severity:
+          type: string
+          enum: [INFO, WARNING, DANGER]
+        message:
+          type: string
+          example: Le domaine a été créé il y a 3 jours.
