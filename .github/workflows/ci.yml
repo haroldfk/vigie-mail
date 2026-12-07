@@ -9,10 +9,24 @@ permissions:
   contents: read
 
 jobs:
+  detect:
+    name: Composants présents
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.files.outputs.backend }}
+      frontend: ${{ steps.files.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: files
+        run: |
+          echo "backend=$([ -f backend/pom.xml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$([ -f frontend/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   backend:
     name: Backend (Java 21)
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('backend/pom.xml') != '' }}
+    needs: detect
+    if: needs.detect.outputs.backend == 'true'
     defaults:
       run:
         working-directory: backend
@@ -28,7 +42,8 @@ jobs:
   frontend:
     name: Frontend (Next.js)
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('frontend/package.json') != '' }}
+    needs: detect
+    if: needs.detect.outputs.frontend == 'true'
     defaults:
       run:
         working-directory: frontend
