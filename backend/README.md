@@ -5,7 +5,7 @@ Responsable : Harold.
 Maven, Java 21, Spring Boot 3.5. Dépendances : Web, Security, Validation, Actuator.
 Data JPA, PostgreSQL et Testcontainers arrivent en semaine 2 avec la base de données.
 
-Packages : `api` (endpoints), `analysis.url` (règles sur les liens), `domain` (verdict, raisons), `security`.
+Packages : `api` (endpoints), `analysis.url` (règles sur les liens), `analysis.reputation` (URLhaus, Safe Browsing), `domain` (verdict, raisons), `security`.
 
 Contrat d'API : [docs/api/openapi.yaml](../docs/api/openapi.yaml).
 
@@ -28,7 +28,32 @@ curl -s -X POST localhost:8080/api/v1/analyses/url \
 
 ## Ce qui est en place (semaine 1)
 
-- `POST /api/v1/analyses/url` : analyse rapide d'un lien, sans appel externe.
+- `POST /api/v1/analyses/url` : analyse d'un lien (règles locales, puis réputation si les clés sont configurées).
 - `GET /api/v1/analyses/{id}` : relire un résultat (stockage en mémoire, 24 h, remplacé par PostgreSQL en semaine 2).
 - Règles : http non chiffré, adresse IP, « @ » dans le lien, lien raccourci, lettres d'autres alphabets, sous-domaines en cascade, imitation de marque (`paypa1.com`, `amaz0n-livraison.fr`).
 - Un seul signal de gravité DANGER suffit pour le verdict « Dangereux ».
+
+## Réputation des liens (semaine 2)
+
+En plus des règles locales, l'API demande à deux services si le lien est déjà connu comme malveillant :
+
+| Service | Ce qu'il détecte | Clé | Variable d'environnement |
+| --- | --- | --- | --- |
+| [URLhaus](https://urlhaus.abuse.ch/) (abuse.ch) | Liens qui distribuent des logiciels malveillants | Gratuite, sur [auth.abuse.ch](https://auth.abuse.ch/) | `URLHAUS_AUTH_KEY` |
+| [Google Safe Browsing](https://developers.google.com/safe-browsing) v5 | Hameçonnage, logiciels malveillants ou indésirables | Clé d'API Google Cloud, API « Safe Browsing » activée (usage non commercial) | `SAFE_BROWSING_API_KEY` |
+
+- Sans clé, le service est ignoré : l'API marche avec les règles locales seulement, et le statut reste `PARTIAL`.
+- Les deux services sont interrogés en parallèle, 1,5 s au maximum chacun. Un service lent ou en panne n'empêche pas le verdict (statut `PARTIAL`).
+- Quand tous les services actifs ont répondu, le statut passe à `COMPLETE`.
+- Les réponses sont gardées 6 h en mémoire, indexées par l'empreinte SHA-256 du lien (le lien n'est pas stocké).
+- Un lien signalé par un service est classé « Dangereux », avec la raison `URLHAUS_LISTED` ou `SAFE_BROWSING_LISTED`.
+
+Lancer avec les clés (PowerShell) :
+
+```powershell
+$env:URLHAUS_AUTH_KEY = "votre-cle"
+$env:SAFE_BROWSING_API_KEY = "votre-cle"
+.\mvnw.cmd spring-boot:run
+```
+
+Les clés ne doivent jamais être commitées.
