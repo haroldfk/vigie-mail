@@ -15,3 +15,16 @@ management:
 server:
   error:
     include-message: always
+
+vigie:
+  reputation:
+    # Délai maximum par service : au-delà, le verdict est rendu sans lui (statut PARTIAL).
+    timeout: 1500ms
+    # Durée pendant laquelle une réponse est réutilisée pour le même lien.
+    cache-ttl: 6h
+    urlhaus:
+      # Clé gratuite sur https://auth.abuse.ch/ ; vide = service désactivé.
+      auth-key: ${URLHAUS_AUTH_KEY:}
+    safe-browsing:
+      # Clé d'API Google Cloud (Safe Browsing API activée) ; vide = service désactivé.
+      api-key: ${SAFE_BROWSING_API_KEY:}
