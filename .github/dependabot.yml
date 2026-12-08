@@ -4,14 +4,23 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
   - package-ecosystem: docker-compose
     directory: /infra/docker
     schedule:
       interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
   - package-ecosystem: maven
     directory: /backend
     schedule:
       interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
   # À réactiver quand frontend/package.json existera :
   # - package-ecosystem: npm
   #   directory: /frontend

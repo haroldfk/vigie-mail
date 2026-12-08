@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Hook Git versionné : vérifie le format du message avant chaque commit.
+# Installation : scripts/install-hooks.sh (ou .ps1 sous Windows).
+exec sh "$(git rev-parse --show-toplevel)/scripts/check-commit-msg.sh" "$1"

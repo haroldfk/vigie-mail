@@ -1,0 +1,44 @@
+name: Messages de commit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Convention type(scope)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier chaque commit
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            range="$PUSH_AFTER -1"
+          else
+            range="$PUSH_BEFORE..$PUSH_AFTER"
+          fi
+          failed=0
+          for sha in $(git rev-list --no-merges $range); do
+            author=$(git log -1 --format=%ae "$sha")
+            case "$author" in *dependabot*) continue ;; esac
+            if ! git log -1 --format=%B "$sha" | sh scripts/check-commit-msg.sh -; then
+              echo "::error::Commit ${sha:0:7} : message hors convention"
+              failed=1
+            fi
+          done
+          exit $failed
