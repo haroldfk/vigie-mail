@@ -72,6 +72,10 @@ Détails : [docs/architecture.md](docs/architecture.md).
 docker compose -f infra/docker/docker-compose.yml up -d   # PostgreSQL, Redis, RabbitMQ
 ```
 
+## Contribuer
+
+Après le clone, activez les hooks Git (`sh scripts/install-hooks.sh`, ou `.\scripts\install-hooks.ps1` sous Windows). Les messages de commit suivent la convention `type(scope): description` : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Jalons
 
 | Date | Ce qu'on peut montrer |
