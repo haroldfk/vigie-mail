@@ -35,13 +35,23 @@ paths:
             schema:
               type: string
               format: binary
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
       responses:
         '202':
-          description: Analyse créée
+          description: Analyse créée (le contenu de l'e-mail n'est pas conservé, seul le verdict l'est)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Analysis'
+        '400':
+          description: Fichier vide, illisible, sans expéditeur ou de plus de 5 Mo
+          content:
+            application/problem+json:
+              schema:
+                type: object
   /api/v1/analyses/{id}:
     get:
       summary: Lire le résultat d'une analyse

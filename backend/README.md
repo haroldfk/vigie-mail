@@ -24,6 +24,9 @@ curl -s localhost:8080/actuator/health
 curl -s -X POST localhost:8080/api/v1/analyses/url \
   -H 'Content-Type: application/json' \
   -d '{"url":"https://paypa1.com/login"}'
+curl -s -X POST localhost:8080/api/v1/analyses/email \
+  -H 'Content-Type: message/rfc822' \
+  --data-binary @../samples/emails/03-phishing-paypal-compte-limite.eml
 ```
 
 ## Ce qui est en place (semaine 1)
@@ -57,3 +60,24 @@ $env:SAFE_BROWSING_API_KEY = "votre-cle"
 ```
 
 Les clés ne doivent jamais être commitées.
+
+## Analyse d'un e-mail complet (semaine 5)
+
+`POST /api/v1/analyses/email` reçoit le fichier `.eml` brut (Gmail : « Télécharger le message » ; Outlook : « Enregistrer sous »). Le contenu est lu en mémoire puis oublié : seul le verdict est gardé (RGPD).
+
+| Signal | Code | Gravité |
+|---|---|---|
+| DMARC en échec : le domaine affiché n'a pas autorisé l'envoi | `DMARC_FAIL` | DANGER |
+| SPF en échec ou softfail | `SPF_FAIL` | WARNING |
+| Signature DKIM invalide | `DKIM_FAIL` | WARNING |
+| Aucune authentification valide | `NOT_AUTHENTICATED` | WARNING |
+| Nom affiché d'une marque (« Service PayPal ») avec une autre adresse | `DISPLAY_NAME_BRAND_MISMATCH` | DANGER |
+| Nom affiché contenant une autre adresse e-mail | `DISPLAY_NAME_OTHER_ADDRESS` | DANGER |
+| Domaine de l'expéditeur imitant une marque (`paypa1.com`) | `SENDER_DOMAIN_IMPERSONATION` | DANGER |
+| Réponses envoyées à un autre domaine (Reply-To) | `REPLY_TO_MISMATCH` | WARNING |
+| Domaine sosie de celui du destinataire (arnaque au président) | `LOOKALIKE_RECIPIENT_DOMAIN` | DANGER |
+| Lien dont le texte affiche un autre site que sa destination | `LINK_TEXT_MISMATCH` | DANGER |
+| Liens de l'e-mail (10 max) analysés comme `POST /url` | préfixe « Lien vers … » | selon le lien |
+
+Les SPF/DKIM/DMARC sont lus dans l'en-tête `Authentication-Results` ajouté par la messagerie du destinataire. Les 10 e-mails de `samples/emails` sont rejoués en test (`EmailSamplesTest`).
+
