@@ -30,6 +30,33 @@ public record BrandCatalog(Map<String, Set<String>> officialDomainsByBrand) {
                 Map.entry("bnpparibas", Set.of("bnpparibas", "mabanque.bnpparibas", "bnpparibas.com"))));
     }
 
+    /**
+     * Noms sous lesquels une marque se présente dans le nom d'expéditeur d'un e-mail
+     * (« Assurance Maladie » pour ameli...). Comparés sans espaces, accents ni majuscules.
+     */
+    private static final Map<String, List<String>> DISPLAY_ALIASES = Map.of(
+            "ameli", List.of("assurancemaladie", "ameli", "cpam"),
+            "impots", List.of("impots", "financespubliques", "dgfip", "impotsgouv"),
+            "laposte", List.of("laposte"),
+            "colissimo", List.of("colissimo"),
+            "chronopost", List.of("chronopost"),
+            "antai", List.of("antai", "amende"),
+            "paypal", List.of("paypal"),
+            "microsoft", List.of("microsoft", "office365", "outlook"),
+            "netflix", List.of("netflix"),
+            "amazon", List.of("amazon"));
+
+    /** La marque citée dans un nom d'expéditeur, s'il y en a une. */
+    public java.util.Optional<String> brandInDisplayName(String displayName) {
+        String n = java.text.Normalizer.normalize(displayName, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return DISPLAY_ALIASES.entrySet().stream()
+                .filter(e -> e.getValue().stream().anyMatch(n::contains))
+                .map(Map.Entry::getKey)
+                .sorted()
+                .findFirst();
+    }
+
     public List<String> brands() {
         return officialDomainsByBrand.keySet().stream().sorted().toList();
     }

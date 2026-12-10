@@ -8,6 +8,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -67,5 +69,24 @@ class AnalysisControllerTest {
     @Test
     void otherPathsAreClosed() throws Exception {
         mvc.perform(get("/actuator/env")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void analyzeEmailFile() throws Exception {
+        byte[] eml = Files.readAllBytes(Path.of("../samples/emails/03-phishing-paypal-compte-limite.eml"));
+        mvc.perform(post("/api/v1/analyses/email")
+                        .contentType("message/rfc822")
+                        .content(eml))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.verdict").value("DANGEROUS"))
+                .andExpect(jsonPath("$.id").exists());
+    }
+
+    @Test
+    void emptyEmailIs400() throws Exception {
+        mvc.perform(post("/api/v1/analyses/email")
+                        .contentType("message/rfc822")
+                        .content(new byte[0]))
+                .andExpect(status().isBadRequest());
     }
 }

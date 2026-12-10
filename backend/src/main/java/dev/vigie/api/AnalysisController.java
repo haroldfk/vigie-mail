@@ -1,5 +1,7 @@
 package dev.vigie.api;
 
+import dev.vigie.analysis.email.EmailAnalyzer;
+import dev.vigie.analysis.email.InvalidEmailException;
 import dev.vigie.analysis.url.UrlAnalyzer;
 import dev.vigie.domain.Analysis;
 import jakarta.validation.Valid;
@@ -20,11 +22,16 @@ import java.util.UUID;
 @RequestMapping("/api/v1/analyses")
 public class AnalysisController {
 
+    /** Taille maximum d'un e-mail analysé : 5 Mo (les pièces jointes lourdes ne sont pas utiles ici). */
+    static final int MAX_EMAIL_BYTES = 5 * 1024 * 1024;
+
     private final UrlAnalyzer urlAnalyzer;
+    private final EmailAnalyzer emailAnalyzer;
     private final AnalysisStore store;
 
-    public AnalysisController(UrlAnalyzer urlAnalyzer, AnalysisStore store) {
+    public AnalysisController(UrlAnalyzer urlAnalyzer, EmailAnalyzer emailAnalyzer, AnalysisStore store) {
         this.urlAnalyzer = urlAnalyzer;
+        this.emailAnalyzer = emailAnalyzer;
         this.store = store;
     }
 
@@ -34,6 +41,19 @@ public class AnalysisController {
     @PostMapping("/url")
     public ResponseEntity<Analysis> analyzeUrl(@Valid @RequestBody UrlRequest request) {
         Analysis analysis = store.save(urlAnalyzer.analyze(request.url()));
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(analysis);
+    }
+
+    /**
+     * Analyse un e-mail complet, envoyé tel quel (fichier .eml) dans le corps de la requête.
+     * Le contenu est lu en mémoire puis oublié : seul le verdict est conservé.
+     */
+    @PostMapping(path = "/email", consumes = {"message/rfc822", "application/octet-stream"})
+    public ResponseEntity<Analysis> analyzeEmail(@RequestBody byte[] raw) {
+        if (raw.length > MAX_EMAIL_BYTES) {
+            throw new InvalidEmailException("L'e-mail dépasse 5 Mo.");
+        }
+        Analysis analysis = store.save(emailAnalyzer.analyze(raw));
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(analysis);
     }
 
