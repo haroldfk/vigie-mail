@@ -28,3 +28,6 @@ vigie:
     safe-browsing:
       # Clé d'API Google Cloud (Safe Browsing API activée) ; vide = service désactivé.
       api-key: ${SAFE_BROWSING_API_KEY:}
+    rdap:
+      # Âge du domaine via RDAP (registre public, sans clé). false pour couper les appels réseau.
+      enabled: ${RDAP_ENABLED:true}

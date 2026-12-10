@@ -17,6 +17,10 @@ public record ReputationResult(String provider, ReputationVerdict verdict, Optio
         return new ReputationResult(provider, ReputationVerdict.MALICIOUS, Optional.of(reason));
     }
 
+    public static ReputationResult suspicious(String provider, Reason reason) {
+        return new ReputationResult(provider, ReputationVerdict.SUSPICIOUS, Optional.of(reason));
+    }
+
     public static ReputationResult notListed(String provider) {
         return new ReputationResult(provider, ReputationVerdict.NOT_LISTED, Optional.empty());
     }
