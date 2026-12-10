@@ -15,8 +15,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Pas d'appel réseau pendant les tests : RDAP est coupé, URLhaus et Safe Browsing n'ont pas de clé.
-@SpringBootTest(properties = "vigie.reputation.rdap.enabled=false")
+// Pas d'appel réseau pendant les tests : RDAP et redirections coupés, URLhaus et Safe Browsing sans clé.
+@SpringBootTest(properties = {"vigie.reputation.rdap.enabled=false", "vigie.redirects.enabled=false"})
 @AutoConfigureMockMvc
 class AnalysisControllerTest {
 
