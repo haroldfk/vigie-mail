@@ -41,8 +41,9 @@ En plus des règles locales, l'API demande à deux services si le lien est déj�
 | --- | --- | --- | --- |
 | [URLhaus](https://urlhaus.abuse.ch/) (abuse.ch) | Liens qui distribuent des logiciels malveillants | Gratuite, sur [auth.abuse.ch](https://auth.abuse.ch/) | `URLHAUS_AUTH_KEY` |
 | [Google Safe Browsing](https://developers.google.com/safe-browsing) v5 | Hameçonnage, logiciels malveillants ou indésirables | Clé d'API Google Cloud, API « Safe Browsing » activée (usage non commercial) | `SAFE_BROWSING_API_KEY` |
+| RDAP (registres des noms de domaine, via la liste [IANA](https://data.iana.org/rdap/dns.json)) | Âge du domaine : créé il y a moins de 7 jours (30 points) ou de 30 jours (15 points) | Aucune | `RDAP_ENABLED=false` pour couper |
 
-- Sans clé, le service est ignoré : l'API marche avec les règles locales seulement, et le statut reste `PARTIAL`.
+- Sans clé, URLhaus et Safe Browsing sont ignorés : l'API marche avec les règles locales seulement, et le statut reste `PARTIAL`.
 - Les deux services sont interrogés en parallèle, 1,5 s au maximum chacun. Un service lent ou en panne n'empêche pas le verdict (statut `PARTIAL`).
 - Quand tous les services actifs ont répondu, le statut passe à `COMPLETE`.
 - Les réponses sont gardées 6 h en mémoire, indexées par l'empreinte SHA-256 du lien (le lien n'est pas stocké).
