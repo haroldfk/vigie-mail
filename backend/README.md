@@ -58,3 +58,14 @@ $env:SAFE_BROWSING_API_KEY = "votre-cle"
 ```
 
 Les clés ne doivent jamais être commitées.
+
+## Suivi des redirections (semaine 4)
+
+Avant d'analyser un lien, l'API suit ses redirections (301, 302, 303, 307, 308) pour connaître sa vraie destination. Un `bit.ly` qui mène à `paypa1.com` est donc classé « Dangereux ».
+
+- Requêtes `HEAD` (la page n'est pas téléchargée), `GET` seulement si le site refuse `HEAD`.
+- 5 redirections au maximum, 1,2 s au total.
+- Les règles locales s'appliquent au lien d'origine **et** à la destination finale ; la réputation porte sur la destination finale.
+- Raisons ajoutées : `REDIRECTS_TO` (information), `LONG_REDIRECT_CHAIN` (3 redirections ou plus), `REDIRECT_TO_INTERNAL`.
+- **Protection SSRF** : avant chaque requête, l'adresse IP du site est vérifiée. Les adresses internes (127.0.0.1, 10.x, 192.168.x, 169.254.169.254...) sont refusées, pour qu'un lien piégé ne puisse pas faire interroger notre propre réseau par le serveur (`AddressPolicy`).
+- `REDIRECTS_ENABLED=false` pour couper le suivi.
