@@ -21,8 +21,10 @@ updates:
     commit-message:
       prefix: build
       include: scope
-  # À réactiver quand frontend/package.json existera :
-  # - package-ecosystem: npm
-  #   directory: /frontend
-  #   schedule:
-  #     interval: weekly
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
