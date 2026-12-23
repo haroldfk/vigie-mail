@@ -4,7 +4,7 @@ Tous les e-mails ici sont **fictifs**, écrits pour les tests. Ils reprennent le
 
 | Fichier | Contenu |
 | --- | --- |
-| `urls/urls.csv` | 20 liens avec le verdict attendu. Rejoué par les tests du backend (`UrlSamplesTest`). |
+| `urls/urls.csv` | 28 liens avec le verdict attendu. Rejoué par les tests du backend (`UrlSamplesTest`). |
 | `emails/*.eml` | 6 hameçonnages et 4 e-mails légitimes, avec des en-têtes SPF/DKIM/DMARC. |
 | `emails/expected.csv` | Verdict attendu et signaux de chaque e-mail (servira à l'analyse des e-mails en janvier). |
 
