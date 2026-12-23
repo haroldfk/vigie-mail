@@ -3,6 +3,7 @@ package dev.vigie.analysis.url;
 import dev.vigie.domain.Reason;
 import dev.vigie.domain.Severity;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -29,7 +30,7 @@ public final class UrlRules {
                 UrlRules::ipAddressHost,
                 UrlRules::credentialsInUrl,
                 UrlRules::shortener,
-                UrlRules::punycodeOrNonAscii,
+                UrlRules::foreignAlphabet,
                 UrlRules::tooManySubdomains,
                 new BrandImpersonationRule(brands));
     }
@@ -67,12 +68,21 @@ public final class UrlRules {
         return Optional.empty();
     }
 
-    static Optional<Reason> punycodeOrNonAscii(ParsedUrl url) {
-        boolean nonAscii = !url.host().equals(url.asciiHost()) || url.asciiHost().contains("xn--");
-        if (nonAscii) {
+    /**
+     * Les accents français sont normaux (« crédit.fr ») et ne sont pas signalés : si le nom imite une marque,
+     * {@link BrandImpersonationRule} s'en charge. Mélanger deux alphabets dans un mot est un signal fort ;
+     * un nom entièrement dans un autre alphabet, un signal faible.
+     */
+    static Optional<Reason> foreignAlphabet(ParsedUrl url) {
+        String host = url.unicodeHost();
+        if (Arrays.stream(host.split("\\.")).anyMatch(Homoglyphs::mixesConfusableScripts)) {
             return Optional.of(new Reason("NON_ASCII_DOMAIN", Severity.DANGER, 35,
-                    "Le nom du site contient des lettres d'autres alphabets, souvent utilisées pour imiter un vrai site ("
+                    "Le nom du site mélange des lettres de plusieurs alphabets, technique utilisée pour imiter un vrai site ("
                             + url.asciiHost() + ")."));
+        }
+        if (!Homoglyphs.isLatinOnly(host)) {
+            return Optional.of(new Reason("NON_ASCII_DOMAIN", Severity.WARNING, 15,
+                    "Le nom du site est écrit dans un autre alphabet (" + url.asciiHost() + ")."));
         }
         return Optional.empty();
     }

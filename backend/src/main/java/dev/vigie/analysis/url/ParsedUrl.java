@@ -70,6 +70,11 @@ public record ParsedUrl(String original, String scheme, String host, String asci
         return colon >= 0 ? authority.substring(0, colon) : authority;
     }
 
+    /** L'hôte tel qu'il s'affiche : « xn--pypal-4ve.com » redevient « pаypal.com ». */
+    public String unicodeHost() {
+        return IDN.toUnicode(asciiHost, IDN.ALLOW_UNASSIGNED);
+    }
+
     /** Le domaine enregistré, approximé par les deux derniers labels (ex. « paypal.com »). */
     public String registrableDomain() {
         String[] labels = asciiHost.split("\\.");

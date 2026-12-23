@@ -31,6 +31,11 @@ curl -s -X POST localhost:8080/api/v1/analyses/url \
 - `POST /api/v1/analyses/url` : analyse d'un lien (règles locales, puis réputation si les clés sont configurées).
 - `GET /api/v1/analyses/{id}` : relire un résultat (stockage en mémoire, 24 h, remplacé par PostgreSQL en semaine 2).
 - Règles : http non chiffré, adresse IP, « @ » dans le lien, lien raccourci, lettres d'autres alphabets, sous-domaines en cascade, imitation de marque (`paypa1.com`, `amaz0n-livraison.fr`).
+- Imitation de marque (`BRAND_IMPERSONATION`), trois formes reconnues :
+  - le nom écrit tel quel hors du site officiel : `paypal-securite.com` ;
+  - des caractères sosies : `paypa1.com`, `rnicrosoft.com`, « pаypal.com » avec un « а » cyrillique ;
+  - une faute de frappe d'une lettre : `microsfot.com`. Signal fort à partir de 7 lettres, « Douteux » pour 6 lettres (`amazom.fr`), ignorée en dessous.
+- Les marques, leurs domaines officiels et les mots à ne pas confondre (`lacoste`, `orangerie`...) sont dans `BrandCatalog`. Les accents français ne sont pas signalés.
 - Un seul signal de gravité DANGER suffit pour le verdict « Dangereux ».
 
 ## Réputation des liens (semaine 2)
