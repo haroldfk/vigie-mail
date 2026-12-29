@@ -1,0 +1,17 @@
+.card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; margin-top: 24px; }
+.verdict { display: flex; gap: 14px; align-items: center; padding: 18px 20px; }
+.badge { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 700; color: #fff; flex: none; }
+.label { margin: 0; font-size: 22px; }
+.score { margin: 2px 0 0; color: var(--quiet); font-size: 14px; }
+.SAFE .verdict { background: var(--safe-bg); } .SAFE .badge { background: var(--safe); } .SAFE .label { color: var(--safe); }
+.SUSPICIOUS .verdict { background: var(--warn-bg); } .SUSPICIOUS .badge { background: var(--warn); } .SUSPICIOUS .label { color: var(--warn); }
+.DANGEROUS .verdict { background: var(--danger-bg); } .DANGEROUS .badge { background: var(--danger); } .DANGEROUS .label { color: var(--danger); }
+.section { padding: 14px 20px; border-top: 1px solid var(--line); }
+.section h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--quiet); }
+.reasons, .advice { margin: 0; padding: 0; list-style: none; }
+.reason { display: flex; gap: 10px; margin-bottom: 10px; line-height: 1.45; }
+.reasonIcon { width: 18px; flex: none; text-align: center; font-weight: 700; }
+.DANGER .reasonIcon { color: var(--danger); } .WARNING .reasonIcon { color: var(--warn); } .INFO .reasonIcon { color: var(--quiet); }
+.advice li { margin-bottom: 6px; padding-left: 16px; position: relative; }
+.advice li::before { content: "•"; position: absolute; left: 0; color: var(--quiet); }
+.more { margin: 0; color: var(--quiet); font-size: 13px; }
