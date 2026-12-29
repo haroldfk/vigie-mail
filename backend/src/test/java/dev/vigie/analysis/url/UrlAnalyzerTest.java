@@ -54,6 +54,21 @@ class UrlAnalyzerTest {
     }
 
     @Test
+    void wholeNameInCyrillicIsRecognizedAsTheBrand() {
+        // « apple » écrit entièrement en cyrillique : aucun mélange d'alphabets, seule la marque le trahit
+        Analysis a = analyzer.analyze("https://\u0430\u0440\u0440\u04CF\u0435.com/");
+        assertThat(codes(a)).contains("BRAND_IMPERSONATION");
+        assertThat(a.verdict()).isEqualTo(Verdict.DANGEROUS);
+    }
+
+    @Test
+    void foreignAlphabetAloneIsAWeakSignal() {
+        Analysis a = analyzer.analyze("https://\u043F\u0440\u0438\u043C\u0435\u0440.com/");
+        assertThat(codes(a)).containsExactly("NON_ASCII_DOMAIN");
+        assertThat(a.verdict()).isEqualTo(Verdict.SAFE);
+    }
+
+    @Test
     void atSignHidesRealHost() {
         Analysis a = analyzer.analyze("http://www.laposte.fr@198.51.100.7/suivi");
         assertThat(codes(a)).contains("AT_SIGN_IN_HOST", "IP_ADDRESS_HOST", "NOT_HTTPS");

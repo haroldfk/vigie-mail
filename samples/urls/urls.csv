@@ -19,3 +19,11 @@ http://www.laposte.fr@198.51.100.7/suivi,DANGEROUS,« @ » qui cache une adresse
 http://203.0.113.42/banque/connexion,DANGEROUS,adresse IP
 https://xn--pypal-4ve.com/,DANGEROUS,a cyrillique (punycode)
 https://login.microsoft.account.verify.example.net/,DANGEROUS,marque dans une cascade de sous-domaines
+https://login.microsoftonline.com/common/oauth2,SAFE,officiel (connexion Microsoft 365)
+https://blog.google/products,SAFE,extension réservée à la marque
+https://www.lacoste.com/fr,SAFE,à une lettre de « laposte » mais sans rapport
+https://www.crédit-municipal.fr/,SAFE,accents français
+https://rnicrosoft-support.com/login,DANGEROUS,« rn » qui se lit « m »
+https://microsfot.com/account,DANGEROUS,lettres inversées
+https://xn--80ak6aa92e.com/,DANGEROUS,« apple » entièrement en cyrillique (punycode)
+https://amazom.fr/commande,SUSPICIOUS,faute de frappe sur un nom court
