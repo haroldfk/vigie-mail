@@ -31,3 +31,9 @@ vigie:
     rdap:
       # Âge du domaine via RDAP (registre public, sans clé). false pour couper les appels réseau.
       enabled: ${RDAP_ENABLED:true}
+  redirects:
+    # Suit les redirections des liens (liens raccourcis...) pour analyser la vraie destination.
+    enabled: ${REDIRECTS_ENABLED:true}
+    max-hops: 5
+    # Délai total pour toute la chaîne de redirections.
+    timeout: 1200ms
