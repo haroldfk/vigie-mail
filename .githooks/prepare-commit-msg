@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+# Hook Git versionné : ajoute la clé Jira de la branche au message de commit.
+#   Branche feat/VIG-12-imitation-marque  →  ligne « Refs: VIG-12 » en fin de message.
+# GitHub for Jira relie alors le commit au ticket VIG-12.
+# Installation : scripts/install-hooks.sh (ou .ps1 sous Windows).
+
+msg_file="$1"
+source="$2"
+
+# Pas de clé ajoutée aux fusions ni aux squash automatiques.
+case "$source" in
+  merge|squash) exit 0 ;;
+esac
+
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) || exit 0
+key=$(printf '%s\n' "$branch" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+' | head -n 1)
+[ -n "$key" ] || exit 0
+
+# Clé déjà présente (sujet, corps ou commit amendé) : rien à faire.
+if grep -v '^#' "$msg_file" | grep -q "$key"; then
+  exit 0
+fi
+
+# Insère « Refs: KEY » avant les commentaires de Git.
+tmp="$msg_file.tmp.$$"
+awk -v trailer="Refs: $key" '
+  !done && /^#/ { print ""; print trailer; done = 1 }
+  { print }
+  END { if (!done) { print ""; print trailer } }
+' "$msg_file" > "$tmp" && mv "$tmp" "$msg_file"

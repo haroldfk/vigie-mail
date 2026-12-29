@@ -4,7 +4,9 @@
 
 ## Pourquoi
 
-<!-- Le ticket lié : Closes #... -->
+<!-- Le ticket Jira : VIG-... (mettre aussi la clé dans le titre de la PR) -->
+
+Ticket : VIG-
 
 ## Comment tester
 

@@ -10,7 +10,7 @@ sh scripts/install-hooks.sh        # Linux, macOS, Git Bash
 .\scripts\install-hooks.ps1        # Windows PowerShell
 ```
 
-À faire une seule fois par clone. Ensuite, Git refuse tout commit dont le message ne suit pas la convention ci-dessous.
+À faire une seule fois par clone. Ensuite, Git refuse tout commit dont le message ne suit pas la convention ci-dessous, et ajoute la clé Jira de la branche à chaque message.
 
 ## Convention des messages de commit
 
@@ -65,7 +65,16 @@ Un nouveau scope ? Ajoutez-le dans `scripts/check-commit-msg.sh` et dans ce tabl
 
 Le hook local peut être contourné (`git commit --no-verify`). Le workflow **Messages de commit** vérifie donc aussi chaque commit des pull requests et de `main`. Les commits de Dependabot suivent déjà le format `build(deps): ...`.
 
-## Branches et pull requests
+## Branches, pull requests et Jira
 
-- Une branche par ticket : `feat/urlhaus`, `fix/port-rabbitmq`...
+Le suivi se fait dans Jira (projet **VIG**). L'app GitHub for Jira relie automatiquement à un ticket toute branche, tout commit et toute pull request qui contient sa clé, en majuscules (`VIG-12`).
+
+- **Une branche par ticket**, nommée `type/CLÉ-description-courte` :
+  `feat/VIG-12-imitation-marque`, `fix/VIG-31-port-rabbitmq`, `ci/VIG-24-deploiement-continu`.
+  Le type est le même que dans les messages de commit.
+- **Commits** : le hook `prepare-commit-msg` lit la clé dans le nom de la branche et ajoute la ligne `Refs: VIG-12` à la fin du message. Rien à taper ; si la clé est déjà dans le message, il ne l'ajoute pas.
+- **Titre de la pull request** : le format des commits, clé entre crochets à la fin :
+  `feat(backend): détecte l'imitation de marque [VIG-12]`.
 - Une pull request relue par l'autre membre et une CI verte avant chaque fusion dans `main`.
+
+Dans Jira, le ticket passe en **En cours** à la création de la branche et en **Terminé** à la fusion de la pull request (règles d'automatisation du projet).
