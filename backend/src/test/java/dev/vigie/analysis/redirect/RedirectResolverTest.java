@@ -123,6 +123,24 @@ class RedirectResolverTest {
         assertThat(chain.hops()).isZero();
     }
 
+    /** « .invalid » n'existe jamais (RFC 2606) : site éteint ou panne DNS, pas une attaque SSRF. */
+    @Test
+    void unknownHostIsNotReportedAsInternal() {
+        RedirectChain chain = resolver(AddressPolicy.publicOnly()).resolve("https://site-disparu.invalid/");
+
+        assertThat(chain.blocked()).isFalse();
+        assertThat(chain.complete()).isFalse();
+    }
+
+    /** Java ne sait pas lire un nom avec « _ » : le lien n'est pas suivi, mais pas accusé non plus. */
+    @Test
+    void unreadableHostIsNotReportedAsInternal() {
+        RedirectChain chain = resolver(AddressPolicy.publicOnly()).resolve("https://ma_boutique.example.com/");
+
+        assertThat(chain.blocked()).isFalse();
+        assertThat(chain.complete()).isFalse();
+    }
+
     @Test
     void publicOnlyPolicy() throws Exception {
         AddressPolicy policy = AddressPolicy.publicOnly();

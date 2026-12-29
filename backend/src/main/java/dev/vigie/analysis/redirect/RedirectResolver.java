@@ -99,22 +99,24 @@ public class RedirectResolver {
         }
     }
 
-    private boolean isAllowed(URI uri) {
-        try {
-            String host = uri.getHost();
-            if (host == null) {
+    /**
+     * Vrai si toutes les adresses du site sont publiques.
+     *
+     * @throws UnknownHostException si le site est introuvable (DNS) : on ne sait rien de lui,
+     *                              ce n'est pas une tentative d'accès au réseau interne
+     */
+    private boolean isAllowed(URI uri) throws UnknownHostException {
+        String host = uri.getHost();
+        if (host == null) {
+            throw new UnknownHostException("nom de site illisible");
+        }
+        for (InetAddress address : InetAddress.getAllByName(host)) {
+            if (!addressPolicy.allowed(address)) {
+                log.warn("Redirection refusée vers une adresse interne");
                 return false;
             }
-            for (InetAddress address : InetAddress.getAllByName(host)) {
-                if (!addressPolicy.allowed(address)) {
-                    log.warn("Redirection refusée vers une adresse interne");
-                    return false;
-                }
-            }
-            return true;
-        } catch (UnknownHostException e) {
-            return false;
         }
+        return true;
     }
 
     private HttpResponse<Void> send(URI uri, String method, Duration timeout) throws IOException, InterruptedException {
