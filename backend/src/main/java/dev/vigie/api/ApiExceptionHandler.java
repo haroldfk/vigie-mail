@@ -1,5 +1,6 @@
 package dev.vigie.api;
 
+import dev.vigie.analysis.email.InvalidEmailException;
 import dev.vigie.analysis.url.InvalidUrlException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -12,6 +13,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(InvalidUrlException.class)
     public ProblemDetail invalidUrl(InvalidUrlException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidEmailException.class)
+    public ProblemDetail invalidEmail(InvalidEmailException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
