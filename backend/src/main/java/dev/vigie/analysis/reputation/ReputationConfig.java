@@ -24,6 +24,11 @@ public class ReputationConfig {
     }
 
     @Bean
+    RdapClient rdapClient(ReputationProperties props) {
+        return new RdapClient(restClient(props), props.rdap(), Clock.systemUTC());
+    }
+
+    @Bean
     ReputationService reputationService(List<ReputationProvider> providers, ReputationProperties props) {
         return new ReputationService(providers, props.timeout(), props.cacheTtl(), Clock.systemUTC());
     }
