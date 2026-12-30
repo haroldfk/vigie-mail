@@ -1,0 +1,2 @@
+# Les fichiers .cmd ont besoin des fins de ligne Windows.
+*.cmd text eol=crlf
