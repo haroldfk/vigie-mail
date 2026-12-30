@@ -1,0 +1,42 @@
+name: Démarrage Windows
+
+# Lance vraiment l'API et le site avec le script de démo, sous Windows PowerShell 5.1.
+on:
+  push:
+    paths:
+      - demarrer-vigie.cmd
+      - scripts/demarrer-vigie.ps1
+      - .github/workflows/demarrage-windows.yml
+
+permissions:
+  contents: read
+
+jobs:
+  demarrage:
+    name: Script de démarrage (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Clés chiffrées puis relues
+        shell: powershell
+        run: |
+          $c = ConvertTo-SecureString 'cle-de-test-sans-valeur' -AsPlainText -Force | ConvertFrom-SecureString
+          New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Vigie" | Out-Null
+          Set-Content "$env:LOCALAPPDATA\Vigie\essai.txt" $c
+          $s = Get-Content "$env:LOCALAPPDATA\Vigie\essai.txt" -Raw | ForEach-Object { $_.Trim() } | ConvertTo-SecureString
+          if ((New-Object Net.NetworkCredential('', $s)).Password -ne 'cle-de-test-sans-valeur') { exit 1 }
+      - name: Lancer, analyser un lien, arrêter
+        shell: cmd
+        run: demarrer-vigie.cmd -Essai
+      - name: Plus rien ne tourne
+        shell: powershell
+        run: if (Get-NetTCPConnection -LocalPort 3000, 8081 -State Listen -ErrorAction SilentlyContinue) { exit 1 }

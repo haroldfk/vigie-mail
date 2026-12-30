@@ -68,6 +68,8 @@ Détails : [docs/architecture.md](docs/architecture.md).
 
 ## Démarrer en local
 
+**Sous Windows, tout d'un coup** : double-cliquer sur `demarrer-vigie.cmd`. Le script trouve Java 21, demande les clés URLhaus et Safe Browsing la première fois (chiffrées par Windows, hors du dépôt), lance l'API et le site, puis ouvre le navigateur. Pour changer les clés : `.\demarrer-vigie.cmd -NouvellesCles`.
+
 ```bash
 docker compose -f infra/docker/docker-compose.yml up -d   # PostgreSQL, Redis, RabbitMQ
 ```
