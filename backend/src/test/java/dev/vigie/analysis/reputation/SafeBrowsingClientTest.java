@@ -31,6 +31,7 @@ class SafeBrowsingClientTest {
         server.expect(requestTo(startsWith("https://sb.test/v5/urls:search")))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(queryParam("key", "cle-google"))
+                .andExpect(queryParam("alt", "json"))    // sinon Google répond en Protocol Buffers
                 .andRespond(withSuccess("""
                         {"threats":[{"url":"https://paypa1.com/login","threatTypes":["SOCIAL_ENGINEERING"]}],"cacheDuration":"300s"}
                         """, MediaType.APPLICATION_JSON));
@@ -50,6 +51,15 @@ class SafeBrowsingClientTest {
                 .andRespond(withSuccess("{\"cacheDuration\":\"300s\"}", MediaType.APPLICATION_JSON));
 
         assertThat(client.check("https://example.com/").verdict()).isEqualTo(ReputationVerdict.NOT_LISTED);
+    }
+
+    @Test
+    void linkWithItsOwnParametersIsFullyEncoded() {
+        server.expect(requestTo("https://sb.test/v5/urls:search"
+                        + "?urls=https%3A%2F%2Fexample.com%2F%3Fa%3D1%26b%3D%7Bx%7D%2B2&alt=json&key=cle-google"))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        assertThat(client.check("https://example.com/?a=1&b={x}+2").verdict()).isEqualTo(ReputationVerdict.NOT_LISTED);
     }
 
     @Test

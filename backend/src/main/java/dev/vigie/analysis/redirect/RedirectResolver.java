@@ -91,7 +91,8 @@ public class RedirectResolver {
             }
             return new RedirectChain(List.copyOf(urls), false, false);           // trop de redirections
         } catch (IOException | IllegalArgumentException e) {
-            log.debug("Redirections non suivies pour un lien : {}", e.getMessage());
+            // Le type d'erreur seulement : le message peut contenir le nom du site (RGPD).
+            log.warn("Redirections non suivies pour un lien : {}", e.getClass().getSimpleName());
             return new RedirectChain(List.copyOf(urls), false, false);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
