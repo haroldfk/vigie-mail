@@ -61,9 +61,15 @@ public class ReputationService {
                 .map(p -> cached(p, url)
                         .map(CompletableFuture::completedFuture)
                         .orElseGet(() -> CompletableFuture.supplyAsync(() -> query(p, url), executor)
-                                .completeOnTimeout(ReputationResult.unknown(p.name()), timeout.toMillis(), TimeUnit.MILLISECONDS)))
+                                .orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
+                                .exceptionally(e -> tooSlow(p))))
                 .toList();
         return futures.stream().map(CompletableFuture::join).toList();
+    }
+
+    private ReputationResult tooSlow(ReputationProvider provider) {
+        log.warn("Service {} trop lent : pas de réponse en {} ms", provider.name(), timeout.toMillis());
+        return ReputationResult.unknown(provider.name());
     }
 
     private ReputationResult query(ReputationProvider provider, String url) {
@@ -71,6 +77,8 @@ public class ReputationService {
             ReputationResult result = provider.check(url);
             if (result.answered()) {
                 cache.put(key(provider, url), new CachedResult(result, clock.instant().plus(cacheTtl)));
+            } else {
+                log.warn("Service {} : réponse sans information sur ce lien", provider.name());
             }
             return result;
         } catch (RuntimeException e) {

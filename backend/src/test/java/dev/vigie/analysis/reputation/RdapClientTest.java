@@ -89,13 +89,33 @@ class RdapClientTest {
     }
 
     @Test
-    void unknownTldOrDomainIsUnknown() {
+    void domainMissingFromRegistryIsUnknownAndAskedAgain() {
         bootstrap();
-        server.expect(requestTo("https://rdap.verisign.test/com/v1/domain/inconnu.com"))
+        server.expect(ExpectedCount.twice(), requestTo("https://rdap.verisign.test/com/v1/domain/inconnu.com"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
-        assertThat(client.check("https://exemple.zz/").verdict()).isEqualTo(ReputationVerdict.UNKNOWN);
         assertThat(client.check("https://inconnu.com/").verdict()).isEqualTo(ReputationVerdict.UNKNOWN);
+        assertThat(client.check("https://inconnu.com/").verdict()).isEqualTo(ReputationVerdict.UNKNOWN);
+        server.verify();
+    }
+
+    @Test
+    void tldWithoutRdapServerDoesNotMakeTheCheckPartial() {
+        bootstrap();
+
+        assertThat(client.check("https://exemple.zz/").verdict()).isEqualTo(ReputationVerdict.NOT_LISTED);
+    }
+
+    @Test
+    void preloadedBootstrapIsReused() {
+        bootstrap();
+        server.expect(requestTo("https://rdap.verisign.test/com/v1/domain/example.com"))
+                .andRespond(withSuccess(registeredOn("1995-08-14T04:00:00Z"), MediaType.APPLICATION_JSON));
+
+        client.preload();
+
+        assertThat(client.check("https://example.com/").verdict()).isEqualTo(ReputationVerdict.NOT_LISTED);
+        server.verify();
     }
 
     @Test

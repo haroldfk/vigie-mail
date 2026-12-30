@@ -11,7 +11,8 @@ import java.util.stream.Collectors;
 
 /**
  * Google Safe Browsing v5 : hameçonnage, logiciels malveillants, logiciels indésirables.
- * Requête : {@code GET /v5/urls:search?urls=...&key=...}. Usage non commercial uniquement
+ * Requête : {@code GET /v5/urls:search?urls=...&alt=json&key=...} ; sans {@code alt=json},
+ * Google répond en Protocol Buffers, que nous ne lisons pas. Usage non commercial uniquement
  * (pour un usage commercial, Google propose l'API Web Risk).
  */
 public class SafeBrowsingClient implements ReputationProvider {
@@ -39,7 +40,8 @@ public class SafeBrowsingClient implements ReputationProvider {
     @Override
     public ReputationResult check(String url) {
         Response response = http.get()
-                .uri(b -> b.path("/v5/urls:search").queryParam("urls", url).queryParam("key", apiKey).build())
+                // Valeurs passées comme variables : « & », « + » ou « { » dans le lien sont bien encodés.
+                .uri("/v5/urls:search?urls={url}&alt=json&key={key}", url, apiKey)
                 .retrieve()
                 .body(Response.class);
 

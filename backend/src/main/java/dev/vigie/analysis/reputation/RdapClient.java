@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import dev.vigie.analysis.url.ParsedUrl;
 import dev.vigie.domain.Reason;
 import dev.vigie.domain.Severity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -34,6 +36,8 @@ public class RdapClient implements ReputationProvider {
 
     public static final String NAME = "rdap";
 
+    private static final Logger log = LoggerFactory.getLogger(RdapClient.class);
+
     static final Duration VERY_RECENT = Duration.ofDays(7);
     static final Duration RECENT = Duration.ofDays(30);
     private static final Duration BOOTSTRAP_TTL = Duration.ofHours(24);
@@ -42,7 +46,7 @@ public class RdapClient implements ReputationProvider {
     private final RestClient http;
     private final ReputationProperties.Rdap config;
     private final Clock clock;
-    private final Map<String, Optional<Instant>> registrationByDomain = new ConcurrentHashMap<>();
+    private final Map<String, Instant> registrationByDomain = new ConcurrentHashMap<>();
     private volatile Bootstrap bootstrap;
 
     public RdapClient(RestClient.Builder builder, ReputationProperties.Rdap config, Clock clock) {
@@ -71,11 +75,16 @@ public class RdapClient implements ReputationProvider {
         if (registrationByDomain.size() > 10_000) {
             registrationByDomain.clear();    // garde-fou mémoire, en attendant le cache Redis
         }
-        Optional<Instant> registered = registrationByDomain.computeIfAbsent(domain, this::lookup);
-        if (registered.isEmpty()) {
+        Optional<String> server = serverFor(domain);
+        if (server.isEmpty()) {
+            return ReputationResult.notListed(NAME);    // extension sans RDAP (.io, .de...) : rien à vérifier
+        }
+        // Seules les dates trouvées sont gardées : un domaine absent aujourd'hui peut être créé demain.
+        Instant registered = registrationByDomain.computeIfAbsent(domain, d -> lookup(server.get(), d).orElse(null));
+        if (registered == null) {
             return ReputationResult.unknown(NAME);
         }
-        Duration age = Duration.between(registered.get(), clock.instant());
+        Duration age = Duration.between(registered, clock.instant());
         return reasonFor(age).map(r -> ReputationResult.suspicious(NAME, r))
                 .orElseGet(() -> ReputationResult.notListed(NAME));
     }
@@ -94,14 +103,19 @@ public class RdapClient implements ReputationProvider {
         return Optional.empty();
     }
 
-    private Optional<Instant> lookup(String domain) {
-        Optional<String> server = serverFor(domain);
-        if (server.isEmpty()) {
-            return Optional.empty();
+    /** Charge la liste IANA à l'avance, pour que la première analyse ne dépasse pas le délai. */
+    public void preload() {
+        try {
+            bootstrap = loadBootstrap();
+        } catch (RuntimeException e) {
+            log.warn("Liste RDAP de l'IANA non chargée au démarrage : {}", e.getMessage());
         }
+    }
+
+    private Optional<Instant> lookup(String server, String domain) {
         try {
             DomainResponse response = http.get()
-                    .uri(server.get() + "domain/" + domain)
+                    .uri(server + "domain/" + domain)
                     .accept(MediaType.valueOf("application/rdap+json"), MediaType.APPLICATION_JSON)
                     .retrieve()
                     .body(DomainResponse.class);

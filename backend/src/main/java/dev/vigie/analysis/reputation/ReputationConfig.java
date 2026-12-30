@@ -1,5 +1,6 @@
 package dev.vigie.analysis.reputation;
 
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,6 +27,16 @@ public class ReputationConfig {
     @Bean
     RdapClient rdapClient(ReputationProperties props) {
         return new RdapClient(restClient(props), props.rdap(), Clock.systemUTC());
+    }
+
+    /** En arrière-plan : une panne de l'IANA ne doit pas bloquer le démarrage. */
+    @Bean
+    ApplicationRunner rdapPreload(RdapClient rdap) {
+        return args -> {
+            if (rdap.enabled()) {
+                Thread.startVirtualThread(rdap::preload);
+            }
+        };
     }
 
     @Bean
